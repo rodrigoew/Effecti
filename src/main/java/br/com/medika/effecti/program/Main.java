@@ -38,7 +38,7 @@ public class Main implements AcaoRotinaJava {
 
 	    for (Cabecalho cab : pregoes) {
 		if (cab.getIdLicitacao() == 6242080) {
-		CrudService.insLicitacaoCab(cab);
+		    CrudService.insLicitacaoCab(cab);
 	    }
 	    }
 

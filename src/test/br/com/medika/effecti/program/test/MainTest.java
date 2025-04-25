@@ -1,18 +1,27 @@
 package br.com.medika.effecti.program.test;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
 import br.com.medika.effecti.entities.Cabecalho;
 import br.com.medika.effecti.services.Instancia;
 import br.com.medika.effecti.services.Util;
+import br.com.medika.effecti.services.test.CrudServiceTest;
+import br.com.medika.test.db.DB;
 import br.com.sankhya.modelcore.MGEModelException;
 
 public class MainTest {
 
     public static void main(String[] args) throws IOException, SQLException, MGEModelException {
 
+	Connection conn = null;
+	try {
+	    conn = DB.getConnectionTest();
+	} catch (Exception e) {
+	    e.printStackTrace();
+	}
 
 	String dtIni = "2025-04-22T08:30:30.502Z";
 	String dtFim = "2025-04-22T18:30:30.502Z";
@@ -39,7 +48,7 @@ public class MainTest {
 
 	    for (Cabecalho cab : pregoes) {
 		if (cab.getIdLicitacao() == 6242080) {
-		    System.out.println(cab.toString());
+		    CrudServiceTest.insLicitacaoCab(conn, cab);
 		}
 	    }
 
