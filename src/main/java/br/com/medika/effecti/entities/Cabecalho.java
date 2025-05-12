@@ -20,7 +20,7 @@ public class Cabecalho {
 
     private String modalidade;
     private String portal;
-    private Integer uasg;
+    private Long uasg;
     private String processo;
     private String uf;
     private String url;
@@ -29,6 +29,7 @@ public class Cabecalho {
     private String dataInicialProposta;
     private String dataFinalProposta;
     private String objeto;
+    private String unidadeGestora;
     
     @Builder.Default
     private List<Itens> itens = new ArrayList<>();

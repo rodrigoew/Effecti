@@ -1,20 +1,17 @@
 package br.com.medika.effecti.program.test;
 
-import java.io.IOException;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 import br.com.medika.effecti.entities.Cabecalho;
 import br.com.medika.effecti.services.Instancia;
 import br.com.medika.effecti.services.Util;
 import br.com.medika.effecti.services.test.CrudServiceTest;
-import br.com.medika.test.db.DB;
-import br.com.sankhya.modelcore.MGEModelException;
+import br.com.medika.effecti.test.db.DB;
 
 public class MainTest {
 
-    public static void main(String[] args) throws IOException, SQLException, MGEModelException {
+    public static void main(String[] args) throws Exception {
 
 	Connection conn = null;
 	try {
@@ -23,8 +20,8 @@ public class MainTest {
 	    e.printStackTrace();
 	}
 
-	String dtIni = "2025-04-22T08:30:30.502Z";
-	String dtFim = "2025-04-22T18:30:30.502Z";
+	String dtIni = "2025-05-12T00:00:00.000Z";
+	String dtFim = "2025-05-12T23:59:59.000Z";
 
 	int page = 0;
 
@@ -45,15 +42,15 @@ public class MainTest {
 	    String response = Util.post(json, url);
 
 	    List<Cabecalho> pregoes = Instancia.getEdital(response);
-
-	    for (Cabecalho cab : pregoes) {
-		if (cab.getIdLicitacao() == 6242080) {
-		    CrudServiceTest.insLicitacaoCab(conn, cab);
-		}
+	    
+	    for(Cabecalho cab :pregoes) {
+	    		System.out.println(response);
 	    }
+	    
+
+//	    CrudServiceTest.insLicitacaoCab(conn, pregoes);
 
 	}
-
 
     }
 
