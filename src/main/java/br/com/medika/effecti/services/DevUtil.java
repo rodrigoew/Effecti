@@ -1,84 +1,39 @@
 package br.com.medika.effecti.services;
 
-import java.sql.SQLException;
 import java.util.List;
 
-import br.com.medika.effecti.entities.Cabecalho;
-import br.com.medika.effecti.entities.DadosParceiro;
-import br.com.sankhya.modelcore.util.PesquisaCepHelper;
-import br.com.sankhya.modelcore.util.PesquisaCepHelper.Endereco;
+import br.com.medika.effecti.entities.Itens;
+import redis.clients.jedis.*;
+import redis.clients.jedis.search.Document;
+import redis.clients.jedis.search.Query;
 
 public class DevUtil {
 
-	public static String removeMarkDown(String txt) {
+    public static int getDePara(Itens item) {
 
-		return txt.replace("<mark>", "").replace("</mark>", "").replace("<em>", "").replace("</em>", "");
-	}
+        try {
 
-	public static String getConcorrencia(String txt) {
+            String descricao = item.getProdutoLicitado();
 
-		String concorrencia = null;
+            DefaultJedisClientConfig config = DefaultJedisClientConfig.builder()
+                    .password("SUA_SENHA")
+                    .build();
 
-		if (txt.equals("Exclusivo ME/EPP")) {
-			concorrencia = "EXCLUSIVA";
-		} else if (txt.equals("Não exclusivo ME/EPP")) {
-			concorrencia = "PARCIAL";
-		} else {
-			concorrencia = "AMPLA";
-		}
+            JedisPooled jedis = new JedisPooled("SEU_HOST", 6379, config);
 
-		return concorrencia;
+            Query query = new Query(descricao).returnFields("codprod");
 
-	}
+            List<Document> docs = jedis.ftSearch("portal_vss", query).getDocuments();
 
-	public static void insertNovoParc(String cnpj) throws Exception {
-		System.out.println("Entrou na busca pelo cnpj");
+            if (docs != null && !docs.isEmpty()) {
+                return Integer.parseInt(docs.get(0).getId());
+            }
 
-		String url = Util.urlDadosParc(cnpj);
+        } catch (Exception e) {
+            System.out.println("ERRO REDIS - IGNORADO");
+            e.printStackTrace();
+        }
 
-		String response = Util.get(url);
-
-		DadosParceiro dados = Instancia.instancia(response);
-
-		List<Endereco> endereco = DevUtil.getEndereco(dados.getCep());
-
-		if (!dados.getCep().isEmpty()) {
-			try {
-				CrudService.insertDados(dados, endereco);
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-
-	public static List<Endereco> getEndereco(String cep) throws Exception {
-
-		return PesquisaCepHelper.obterDadosDoCepLocal(cep);
-
-	}
-
-	public static Integer processaParceiros(Cabecalho cabecalho, int contadorRequisicao) throws Exception {
-
-		System.out.println("Entoru no processa parceiros");
-
-		final int PAUSA_APOS_REQUISICOES = 2;
-		final int TEMPO_PAUSA_MS = 60 * 1000;
-
-		int codparc = QueryService.getCodparc(cabecalho.getCnpj());
-
-		/*
-		 * if (codparc == 0) { DevUtil.insertNovoParc(cabecalho.getCnpj());
-		 * 
-		 * codparc = QueryService.getCodparc(cabecalho.getCnpj());
-		 * 
-		 * System.out.println("Antes de entrar no if de pausa, contador = " +
-		 * contadorRequisicao + " valor = " + (contadorRequisicao %
-		 * PAUSA_APOS_REQUISICOES)); if (contadorRequisicao % PAUSA_APOS_REQUISICOES ==
-		 * 0) { System.out.println("Pausando por 60 segundos...");
-		 * Thread.sleep(TEMPO_PAUSA_MS); } }
-		 */
-
-		return codparc;
-	}
-
+        return 0;
+    }
 }

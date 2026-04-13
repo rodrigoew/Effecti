@@ -20,7 +20,7 @@ public class Cabecalho {
 
     private String modalidade;
     private String portal;
-    private Long uasg;
+    private String uasg;
     private String processo;
     private String uf;
     private String url;
